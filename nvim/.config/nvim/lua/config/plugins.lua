@@ -160,6 +160,16 @@ require("snacks").setup({
       -- (end with / for a dir), d delete (to trash), r rename, m move,
       -- c copy, y/p yank/paste, H/I hidden/ignored, ? all keys.
       explorer = {
+        -- The explorer uses snacks' "sidebar" layout preset (width 40,
+        -- min_width 40). This table is deep-merged over the preset, so only
+        -- the sizes need overriding. min_width must go down too, or it wins
+        -- over any width below 40.
+        layout = {
+          layout = {
+            width = 30,
+            min_width = 20,
+          },
+        },
         win = {
           list = {
             keys = {
@@ -306,6 +316,9 @@ if #obsidian_workspaces > 0 then
     -- The vault has its own frontmatter schema; never rewrite it on save
     frontmatter = { enabled = false },
 
+    -- obsidian.nvim's type (obsidian.config.TemplateOpts) marks time_format
+    -- and substitutions as required, though its defaults fill both in.
+    ---@diagnostic disable-next-line: missing-fields
     templates = {
       folder = "00-meta/templates", -- {{date}} and {{title}} are filled in
       date_format = "YYYY-MM-DD",
