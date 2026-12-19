@@ -2,7 +2,7 @@
 -- ruff and uv), installed by populate.sh as a uv tool. Written in Rust and
 -- incremental, so completion and diagnostics answer within a few ms per
 -- keystroke, where basedpyright took 300-700 ms on numpy/pandas code.
--- Still 0.0.x (beta). To go back: enable "basedpyright" instead of "ty" in
+-- Fallback: enable "basedpyright" instead of "ty" in
 -- lua/config/lsp.lua (lsp/basedpyright.lua is kept).
 --
 -- Editor settings: https://docs.astral.sh/ty/reference/editor-settings/

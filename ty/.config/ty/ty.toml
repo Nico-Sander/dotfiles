@@ -1,5 +1,5 @@
 # User-level ty config (stowed to ~/.config/ty/ty.toml).
-# Used by the CLI (ty check) and Nvim (lsp/ty.lua). A project's
+# Used by the CLI (ty check), Nvim (lsp/ty.lua) and VS Code. A project's
 # pyproject.toml [tool.ty] or ty.toml is merged on top: for single values
 # the project wins, lists are combined.
 # Rules and their default levels: https://docs.astral.sh/ty/reference/rules/

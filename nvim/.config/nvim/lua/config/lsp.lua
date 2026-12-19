@@ -14,7 +14,7 @@ vim.lsp.config("*", { exit_timeout = 2000 })
 
 vim.lsp.enable({
   "lua_ls",
-  -- Python types: ty (fast, beta). Fallback: replace "ty" with "basedpyright"
+  -- Python types: ty (fast). Fallback: replace "ty" with "basedpyright"
   -- (slower: 300-700 ms per keystroke on numpy/pandas code). Not both: they
   -- would report every type error twice.
   "ty",

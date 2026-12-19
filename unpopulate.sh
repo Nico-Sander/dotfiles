@@ -95,14 +95,24 @@ echo -e "    ${GREEN}[+] Repository and signing key removed (package is purged b
 # VS Code apt repository
 # ===========================================================================
 echo -e "${BLUE}[*] Removing VS Code apt repository...${NC}"
-sudo rm -f /etc/apt/sources.list.d/vscode.sources /etc/apt/sources.list.d/vscode.list
+sudo rm -f /etc/apt/sources.list.d/vscode.sources /etc/apt/sources.list.d/vscode.list \
+    /etc/apt/apt.conf.d/52unattended-upgrades-vscode
 # Other Microsoft repos (Edge, .NET, ...) may share the key; keep it then
 if grep -rqs /usr/share/keyrings/microsoft.gpg /etc/apt/sources.list.d/; then
     echo -e "    ${YELLOW}[!] Keeping /usr/share/keyrings/microsoft.gpg, another repository uses it.${NC}"
 else
     sudo rm -f /usr/share/keyrings/microsoft.gpg
 fi
-echo -e "    ${GREEN}[+] Repository removed (package is purged below).${NC}"
+echo -e "    ${GREEN}[+] Repository and auto-update rule removed (package is purged below).${NC}"
+
+# ===========================================================================
+# JetBrains Mono Nerd Font
+# ===========================================================================
+echo -e "${BLUE}[*] Removing JetBrains Mono Nerd Font...${NC}"
+FONT_DIR="$HOME/.local/share/fonts/JetBrainsMonoNerd"
+rm -rf "$FONT_DIR"
+fc-cache 2> /dev/null
+echo -e "    ${GREEN}[+] ${FONT_DIR} removed.${NC}"
 
 # ===========================================================================
 # Neovim

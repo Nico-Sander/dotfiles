@@ -21,6 +21,7 @@ Every top-level directory is a [GNU Stow](https://www.gnu.org/software/stow/) pa
 | `kanata`  | `~/.config/kanata/`          |
 | `code`    | `~/.config/Code/User/`       |
 | `ruff`    | `~/.config/ruff/`            |
+| `ty`      | `~/.config/ty/`              |
 
 `scripts/` holds helper scripts that are not linked anywhere.
 
@@ -42,5 +43,7 @@ Packages are stowed with `--no-folding`, so only files are symlinked and directo
 - Clones the zsh plugins into `~/.local/share/zsh/plugins` (update them with `zsh-plugins-update`)
 - Installs the latest stable Neovim to `~/.local/opt/nvim`, linked to `~/.local/bin/nvim`
   (update with `./populate.sh --update`)
-- Installs WezTerm, Kanata and VS Code (from Microsoft's apt repo, kept current by apt)
+- Installs WezTerm, Kanata and VS Code (from Microsoft's apt repo, updated automatically by
+  `unattended-upgrades`) with its extensions
+- Installs the JetBrains Mono Nerd Font to `~/.local/share/fonts/JetBrainsMonoNerd`
 - Installs and enables the GNOME Shell extensions and loads their settings

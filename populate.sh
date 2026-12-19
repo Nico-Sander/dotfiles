@@ -3,8 +3,8 @@
 # Usage: ./populate.sh [--update]
 #   --update   replace the installed Neovim, tree-sitter CLI,
 #              lua-language-server and uv with their latest releases,
-#              upgrade the uv tools, npm packages and VS Code and update
-#              the Rust toolchain
+#              upgrade the uv tools, sqruff, npm packages and VS Code and
+#              update the Rust toolchain
 
 # Exit immediately if a command exits with a non-zero status
 set -e
@@ -257,7 +257,7 @@ fi
 # ===========================================================================
 # uv installs Python CLI tools into isolated venvs under ~/.local/share/uv/tools
 # and links them into ~/.local/bin. Used for the Python language servers
-# (ty for Nvim, basedpyright for VS Code and as Nvim fallback; basedpyright
+# (ty for Nvim and VS Code, basedpyright as Nvim fallback; basedpyright
 # brings its own Node, no system Node needed).
 # update with: ./populate.sh --update (uv itself and all tools)
 UV_BIN="$HOME/.local/bin/uv"
@@ -335,6 +335,15 @@ fi
 "$RUSTUP_BIN" --quiet component add "${RUST_COMPONENTS[@]}"
 echo -e "    ${GREEN}[+] $("$HOME/.cargo/bin/rustc" --version) ready (update with --update).${NC}"
 
+# sqruff: SQL linter / language server for Nvim (lsp/sqruff.lua), compiled
+# from crates.io. cargo install only rebuilds when there is a newer version.
+echo -e "${BLUE}[*] Checking for sqruff...${NC}"
+if [ ! -x "$HOME/.cargo/bin/sqruff" ] || $UPDATE; then
+  echo -e "    [>] Installing the latest sqruff (compiles, takes a while)..."
+  "$HOME/.cargo/bin/cargo" install --locked sqruff
+fi
+echo -e "    ${GREEN}[+] sqruff ready (update with --update).${NC}"
+
 # ===========================================================================
 # npm packages (in userspace)
 # ===========================================================================
@@ -376,13 +385,39 @@ else
 fi
 
 # ===========================================================================
+# JetBrains Mono Nerd Font
+# ===========================================================================
+# Used by VS Code (editor and terminal). WezTerm ships its own copy.
+FONT_DIR="$HOME/.local/share/fonts/JetBrainsMonoNerd"
+
+echo -e "${BLUE}[*] Checking for JetBrains Mono Nerd Font...${NC}"
+if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
+  echo -e "    [>] Font not found. Installing..."
+  FONT_TMP=$(mktemp -d)
+  curl -fLo "$FONT_TMP/font.tar.xz" \
+    "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
+  mkdir -p "$FONT_DIR"
+  tar -xJf "$FONT_TMP/font.tar.xz" -C "$FONT_DIR"
+  rm -rf "$FONT_TMP"
+  # Start with an empty cache: VS Code bundles its own fontconfig, which
+  # doesn't refresh a stale cache if a newer fontconfig version wrote to it,
+  # and then silently falls back to another font
+  rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig"
+  fc-cache
+  echo -e "    ${GREEN}[+] Font installed to ${FONT_DIR} (restart VS Code to load it).${NC}"
+else
+  echo -e "    ${GREEN}[+] JetBrains Mono Nerd Font is already installed.${NC}"
+fi
+
+# ===========================================================================
 # VS Code (Microsoft's apt repository)
 # ===========================================================================
-# The official .deb from packages.microsoft.com, not the snap. Normal system
-# updates (apt upgrade) keep it current; --update upgrades it right away.
+# The official .deb from packages.microsoft.com, not the snap.
+# unattended-upgrades keeps it current; --update upgrades it right away.
 # Settings come from the code stow package (~/.config/Code/User).
 VSCODE_KEYRING=/usr/share/keyrings/microsoft.gpg
 VSCODE_SOURCES=/etc/apt/sources.list.d/vscode.sources
+VSCODE_AUTO_UPGRADES=/etc/apt/apt.conf.d/52unattended-upgrades-vscode
 
 echo -e "${BLUE}[*] Checking for VS Code...${NC}"
 # The snap and the .deb would both provide `code`; keep only the .deb
@@ -407,6 +442,16 @@ EOF
   echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
   sudo apt update -q
 fi
+# unattended-upgrades only installs from Ubuntu's own repos by default; this
+# adds the VS Code repo (apt merges the list with the default one)
+if [ ! -f "$VSCODE_AUTO_UPGRADES" ]; then
+  echo -e "    [>] Enabling automatic VS Code updates..."
+  sudo tee "$VSCODE_AUTO_UPGRADES" >/dev/null <<'EOF'
+Unattended-Upgrade::Origins-Pattern {
+    "origin=code stable,archive=stable";
+};
+EOF
+fi
 if ! dpkg-query -W -f='${Status}' code 2>/dev/null | grep -q 'ok installed'; then
   echo -e "    [>] VS Code not found. Installing..."
   sudo apt install -y code
@@ -421,14 +466,15 @@ fi
 
 # Extensions the settings in code/.config/Code/User rely on.
 # ms-python.python also pulls in Pylance, which settings.json turns off
-# (python.languageServer = None) in favor of basedpyright.
+# (python.languageServer = None) in favor of ty.
 VSCODE_EXTENSIONS=(
-  vscodevim.vim          # vim motions
-  enkia.tokyo-night      # theme
-  ms-python.python       # interpreters, venvs, testing
-  ms-python.debugpy      # Python debugger
-  detachhead.basedpyright # type checker / language server (as in Nvim)
-  charliermarsh.ruff     # linter, formatter, import sorting (as in Nvim)
+  vscodevim.vim            # vim motions
+  enkia.tokyo-night        # theme
+  ms-python.python         # interpreters, venvs, testing
+  ms-python.debugpy        # Python debugger
+  astral-sh.ty             # type checker / language server (as in Nvim)
+  charliermarsh.ruff       # linter, formatter, import sorting (as in Nvim)
+  tamasfe.even-better-toml # TOML highlighting, validation, formatting
 )
 
 echo -e "${BLUE}[*] Checking VS Code extensions...${NC}"
